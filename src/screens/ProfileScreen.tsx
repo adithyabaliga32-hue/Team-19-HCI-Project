@@ -103,7 +103,9 @@ export default function ProfileScreen() {
               style={{ textAlign: "center" }}
             />
           </View>
-          <Text style={styles.heroTitle}>{nameDraft.trim() || displayName}</Text>
+          <Text style={styles.heroTitle}>
+            {nameDraft.trim() || displayName}
+          </Text>
         </View>
 
         <Text style={styles.sectionTitle}>Profile name</Text>
@@ -122,8 +124,8 @@ export default function ProfileScreen() {
           value={nameDraft}
         />
         <Text style={styles.helperText}>
-          Your name appears on Home and in your group order. Tap Save preferences
-          to keep changes.
+          Your name appears on Home and in your group order. Tap Save
+          preferences to keep changes.
         </Text>
 
         <Text style={styles.sectionTitle}>Dietary restrictions</Text>
