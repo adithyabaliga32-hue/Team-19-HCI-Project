@@ -1,28 +1,46 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+} from "react-native";
 import { BottomNav } from "../components/BottomNav";
 import { DrinkArtwork } from "../components/DrinkArtwork";
 import { getDietaryConflicts, useCart } from "../context/CartContext";
+import { useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 const money = (val: number) =>
   val.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export default function CustomizeScreen() {
-  const {
-    members,
-    activeMemberId,
-    showToast,
-    updateMemberCustomization,
-  } = useCart();
+  const params = useLocalSearchParams<{
+    memberId?: string;
+    restaurant?: string;
+    drink?: string;
+    price?: string;
+    temperature?: string;
+  }>();
+  const { members, activeMemberId, showToast, updateMemberCustomization } =
+    useCart();
   const currentMember =
     members.find((m) => m.id === activeMemberId) ?? members[0];
 
+  const activeDrink = params.drink ?? currentMember?.drink ?? "Caffè Latte";
+  const activeRestaurant =
+    params.restaurant ?? currentMember?.restaurant ?? "Starbucks";
+  const activePrice = params.price
+    ? Number(params.price)
+    : (currentMember?.price ?? 5.45);
   const [selectedSize, setSelectedSize] = useState(
     currentMember?.size ?? "Grande",
   );
   const [selectedTemperature, setSelectedTemperature] = useState(
-    currentMember?.temperature ?? "Hot",
+    params.temperature ?? currentMember?.temperature ?? "Hot",
   );
   const [selectedMilk, setSelectedMilk] = useState(
     currentMember?.milk ?? "Oat milk",
@@ -39,6 +57,9 @@ export default function CustomizeScreen() {
 
   const tempMember = {
     ...currentMember,
+    restaurant: activeRestaurant,
+    drink: activeDrink,
+    price: activePrice,
     size: selectedSize,
     temperature: selectedTemperature,
     milk: selectedMilk,
@@ -51,6 +72,9 @@ export default function CustomizeScreen() {
 
   const handleSave = () => {
     updateMemberCustomization(currentMember.id, {
+      restaurant: activeRestaurant,
+      drink: activeDrink,
+      price: activePrice,
       size: selectedSize,
       temperature: selectedTemperature,
       milk: selectedMilk,
@@ -74,6 +98,21 @@ export default function CustomizeScreen() {
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.headerRow}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            activeOpacity={0.7}
+            onPress={() =>
+              router.push({
+                pathname: "/Menu",
+                params: { memberId: String(currentMember.id) },
+              })
+            }
+          >
+            <Ionicons name="arrow-back" size={20} color="#1E3A2B" />
+            <Text style={styles.backText}>Back</Text>
+          </TouchableOpacity>
+        </View>
         <Text style={styles.headerTitle}>Customize Drink</Text>
         <Text style={styles.headerSubtitle}>
           Customizing for {currentMember.name}
@@ -221,8 +260,6 @@ export default function CustomizeScreen() {
           </Text>
         </Pressable>
       </ScrollView>
-
-      <BottomNav activeTab="Menu" />
     </View>
   );
 }
@@ -230,6 +267,26 @@ export default function CustomizeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F8F7F1" },
   container: { padding: 20, paddingBottom: 80, gap: 10 },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    backgroundColor: "#E5EFE9",
+    alignSelf: "flex-start",
+  },
+  backText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#1E3A2B",
+  },
   headerTitle: { fontSize: 22, fontWeight: "700", color: "#252A26" },
   headerSubtitle: { fontSize: 11, color: "#68716A", marginBottom: 4 },
   drinkCard: {
