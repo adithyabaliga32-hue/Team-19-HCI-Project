@@ -85,7 +85,7 @@ type CartContextType = {
     memberId: number,
     updates: Partial<GroupMember>,
   ) => void;
-  
+
   updateMemberDietaryTags: (memberId: number, tags: DietaryTag[]) => void;
   clearCart: () => void;
 };
@@ -93,8 +93,8 @@ type CartContextType = {
 const initialMembers: GroupMember[] = [
   {
     id: 0,
-    name: "You",
-    dietaryTags: ["Vegan"],
+    name: "Person A",
+    dietaryTags: ["Vegan", "Nut allergy"],
     restaurant: "Starbucks",
     drink: "Caffè Latte",
     size: "Grande",
@@ -143,7 +143,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userEmail, setUserEmail] = useState("");
-  const [displayName, setDisplayName] = useState("You");
+  const [displayName, setDisplayName] = useState("Person A");
   const [toastMessage, setToastMessage] = useState("");
   const [members, setMembers] = useState<GroupMember[]>(initialMembers);
   const [activeMemberId, setActiveMemberId] = useState<number>(0);
@@ -154,28 +154,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [toastOpacity] = useState(() => new Animated.Value(0));
 
-  const showToast = useCallback((message: string) => {
-    if (toastTimer.current !== null) clearTimeout(toastTimer.current);
-    toastOpacity.stopAnimation();
-    setToastMessage(message);
-    Animated.timing(toastOpacity, {
-      toValue: 1,
-      duration: 180,
-      useNativeDriver: true,
-    }).start();
-    toastTimer.current = setTimeout(() => {
+  const showToast = useCallback(
+    (message: string) => {
+      if (toastTimer.current !== null) clearTimeout(toastTimer.current);
+      toastOpacity.stopAnimation();
+      setToastMessage(message);
       Animated.timing(toastOpacity, {
-        toValue: 0,
-        duration: toastFadeOutDurationMs,
+        toValue: 1,
+        duration: 180,
         useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) {
-          setToastMessage("");
-          toastTimer.current = null;
-        }
-      });
-    }, toastDurationMs - toastFadeOutDurationMs);
-  }, [toastOpacity]);
+      }).start();
+      toastTimer.current = setTimeout(() => {
+        Animated.timing(toastOpacity, {
+          toValue: 0,
+          duration: toastFadeOutDurationMs,
+          useNativeDriver: true,
+        }).start(({ finished }) => {
+          if (finished) {
+            setToastMessage("");
+            toastTimer.current = null;
+          }
+        });
+      }, toastDurationMs - toastFadeOutDurationMs);
+    },
+    [toastOpacity],
+  );
 
   useEffect(
     () => () => {
@@ -265,9 +268,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const updateMemberCustomization = useCallback(
     (memberId: number, updates: Partial<GroupMember>) => {
       setMembers((prev) =>
-        prev.map((m) =>
-          m.id === memberId ? { ...m, ...updates } : m,
-        ),
+        prev.map((m) => (m.id === memberId ? { ...m, ...updates } : m)),
       );
     },
     [],
