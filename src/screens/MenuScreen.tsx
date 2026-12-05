@@ -110,15 +110,15 @@ export default function MenuScreen() {
     showToast,
     updateMemberCustomization,
   } = useCart();
-const [searchQuery, setSearchQuery] = useState("");
-const [menuFilter, setMenuFilter] = useState(allRestaurantsOption);
-const [targetMemberId, setTargetMemberId] = useState(activeMemberId);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [menuFilter, setMenuFilter] = useState(allRestaurantsOption);
+  const [targetMemberId, setTargetMemberId] = useState(activeMemberId);
 
-useFocusEffect(
-  useCallback(() => {
-    setTargetMemberId(activeMemberId);
-  }, [activeMemberId]),
-);
+  useFocusEffect(
+    useCallback(() => {
+      setTargetMemberId(activeMemberId);
+    }, [activeMemberId]),
+  );
 
   const targetMember = useMemo(
     () => members.find((m) => m.id === targetMemberId) ?? members[0],
@@ -150,17 +150,19 @@ useFocusEffect(
     (item: MenuDrink) => {
       if (targetMember) {
         setActiveMemberId(targetMember.id);
-        updateMemberCustomization(targetMember.id, {
-          drink: item.drink,
-          restaurant: item.restaurant,
-          price: item.price,
-          temperature: item.temperature,
+        router.push({
+          pathname: "/Customize",
+          params: {
+            memberId: String(targetMember.id),
+            restaurant: item.restaurant,
+            drink: item.drink,
+            price: String(item.price),
+            temperature: item.temperature,
+          },
         });
-        showToast(`${item.drink} selected for ${targetMember.name}`);
-        router.push("/Customize");
       }
     },
-    [targetMember, setActiveMemberId, showToast, updateMemberCustomization],
+    [targetMember, setActiveMemberId],
   );
 
   const hasAddedItems = useMemo(() => members.some((m) => m.added), [members]);
@@ -281,7 +283,7 @@ useFocusEffect(
               ]}
             >
               {isSelected
-                ? "Customize ✓"
+                ? "Customize"
                 : `Select for ${targetMember?.name ?? "Group"}`}
             </Text>
           </Pressable>
