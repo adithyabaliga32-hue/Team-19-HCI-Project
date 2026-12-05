@@ -23,6 +23,7 @@ export default function OrdersRoute() {
   const [conflictMemberId, setConflictMemberId] = useState<number | null>(null);
 
   const orderedMembers = members.filter((m) => m.added);
+  const membersWithoutDrinks = members.filter((member) => !member.added);
   const subtotal = orderedMembers.reduce(
     (acc, m) => acc + m.price * m.quantity,
     0,
@@ -109,7 +110,7 @@ export default function OrdersRoute() {
         <View style={styles.card}>
           {orderedMembers.length === 0 && !submitted ? (
             <Text style={styles.cardDetail}>
-              No drinks added to group order yet.
+              No drinks added yet. Choose a drink for each person to get started.
             </Text>
           ) : (
             orderedMembers.map((member, index) => (
@@ -162,6 +163,29 @@ export default function OrdersRoute() {
                 </Pressable>
               </View>
             ))
+          )}
+          {!submitted && membersWithoutDrinks.length > 0 && (
+            <View style={styles.pendingMembers}>
+              <View style={styles.divider} />
+              <Text style={styles.cardHeading}>Drinks still needed</Text>
+              {membersWithoutDrinks.map((member) => (
+                <View key={member.id} style={styles.pendingMemberRow}>
+                  <Text style={styles.bodyText}>{member.name}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setActiveMemberId(member.id);
+                      router.push("/Menu");
+                    }}
+                    style={styles.editBtn}
+                  >
+                    <Text style={styles.editBtnText}>
+                      Choose a drink for {member.name}
+                    </Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
           )}
         </View>
 
@@ -287,6 +311,13 @@ const styles = StyleSheet.create({
     borderColor: "#E5E3DC",
   },
   itemRow: { gap: 6 },
+  pendingMembers: { gap: 8 },
+  pendingMemberRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+  },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: "#E5E3DC",

@@ -107,6 +107,7 @@ export default function MenuScreen() {
     members,
     activeMemberId,
     setActiveMemberId,
+    showToast,
     updateMemberCustomization,
   } = useCart();
 const [searchQuery, setSearchQuery] = useState("");
@@ -122,6 +123,10 @@ useFocusEffect(
   const targetMember = useMemo(
     () => members.find((m) => m.id === targetMemberId) ?? members[0],
     [members, targetMemberId],
+  );
+  const orderedMemberCount = useMemo(
+    () => members.filter((member) => member.added).length,
+    [members],
   );
 
   const visibleDrinks = useMemo(() => {
@@ -151,10 +156,11 @@ useFocusEffect(
           price: item.price,
           temperature: item.temperature,
         });
+        showToast(`${item.drink} selected for ${targetMember.name}`);
         router.push("/Customize");
       }
     },
-    [targetMember, setActiveMemberId, updateMemberCustomization],
+    [targetMember, setActiveMemberId, showToast, updateMemberCustomization],
   );
 
   const hasAddedItems = useMemo(() => members.some((m) => m.added), [members]);
@@ -162,7 +168,9 @@ useFocusEffect(
   const renderHeader = () => (
     <View style={styles.headerContainer}>
       <Text style={styles.headerTitle}>Menu</Text>
-      <Text style={styles.headerSubtitle}>Select a drink for your group</Text>
+      <Text style={styles.headerSubtitle}>
+        {orderedMemberCount} of {members.length} people have a drink
+      </Text>
 
       <View style={styles.searchBar}>
         <Svg width={18} height={18} viewBox="0 0 24 24">
@@ -222,14 +230,21 @@ useFocusEffect(
                 onPress={() => handleSelectMember(m.id)}
                 style={[styles.memberChip, active && styles.memberChipActive]}
               >
-                <Text
-                  style={[
-                    styles.memberChipText,
-                    active && styles.memberChipTextActive,
-                  ]}
-                >
-                  {m.name} ({tagText})
-                </Text>
+                <View>
+                  <Text
+                    style={[
+                      styles.memberChipText,
+                      active && styles.memberChipTextActive,
+                    ]}
+                  >
+                    {m.name}
+                  </Text>
+                  <Text style={styles.memberChipStatus}>
+                    {m.added
+                      ? `Drink added · ${m.drink}`
+                      : `Needs a drink · ${tagText}`}
+                  </Text>
+                </View>
               </Pressable>
             );
           })}
@@ -243,7 +258,9 @@ useFocusEffect(
   const renderDrinkItem = useCallback(
     ({ item }: { item: MenuDrink }) => {
       const isSelected =
-        targetMember?.added && targetMember.drink === item.drink;
+        targetMember?.added &&
+        targetMember.drink === item.drink &&
+        targetMember.restaurant === item.restaurant;
       return (
         <View style={[styles.drinkRow, isSelected && styles.drinkRowSelected]}>
           <DrinkArtwork drink={item.drink} size={50} />
@@ -303,7 +320,7 @@ useFocusEffect(
             style={styles.confirmBtn}
           >
             <Text style={styles.confirmBtnText}>
-              Confirm & View Order Summary ›
+              Review group order · {orderedMemberCount} selected ›
             </Text>
           </Pressable>
         </View>
@@ -369,6 +386,7 @@ const styles = StyleSheet.create({
   memberChipActive: { backgroundColor: "#EBF2E8", borderColor: "#215C47" },
   memberChipText: { fontSize: 11, color: "#68716A" },
   memberChipTextActive: { color: "#215C47", fontWeight: "700" },
+  memberChipStatus: { fontSize: 9, color: "#68716A", marginTop: 2 },
   drinkRow: {
     flexDirection: "row",
     alignItems: "center",

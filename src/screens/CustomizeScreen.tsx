@@ -9,7 +9,12 @@ const money = (val: number) =>
   val.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export default function CustomizeScreen() {
-  const { members, activeMemberId, updateMemberCustomization } = useCart();
+  const {
+    members,
+    activeMemberId,
+    showToast,
+    updateMemberCustomization,
+  } = useCart();
   const currentMember =
     members.find((m) => m.id === activeMemberId) ?? members[0];
 
@@ -52,7 +57,13 @@ export default function CustomizeScreen() {
       syrup: selectedSyrup,
       whip: selectedWhip,
       quantity,
+      added: true,
     });
+    showToast(
+      currentMember.added
+        ? `${currentMember.name}'s drink updated`
+        : `${currentMember.drink} added for ${currentMember.name}`,
+    );
     // Return to Menu retaining the target member ID in route parameters
     router.push({
       pathname: "/Menu",

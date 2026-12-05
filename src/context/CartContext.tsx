@@ -2,9 +2,16 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { Animated } from "react-native";
+import { ToastNotification } from "../components/ToastNotification";
+
+const toastDurationMs = 3500;
+const toastFadeOutDurationMs = 260;
 
 export type DietaryTag =
   | "Vegan"
@@ -47,6 +54,9 @@ export function getDietaryConflicts(member: GroupMember) {
   if (tags.includes("Nut allergy") && member.syrup === "Hazelnut syrup") {
     conflicts.push("Hazelnut syrup conflicts with Nut allergy");
   }
+  if (tags.includes("Nut allergy") && member.milk === "Almond milk") {
+    conflicts.push("Almond milk may conflict with Nut allergy");
+  }
 
   return conflicts;
 }
@@ -56,6 +66,11 @@ type CartContextType = {
   setIsLoggedIn: (val: boolean) => void;
   userEmail: string;
   setUserEmail: (email: string) => void;
+  displayName: string;
+  setDisplayName: (name: string) => void;
+  showToast: (message: string) => void;
+  toastMessage: string;
+  toastOpacity: Animated.Value;
   logout: () => void;
   members: GroupMember[];
   activeMemberId: number;
@@ -128,12 +143,47 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [displayName, setDisplayName] = useState("You");
+  const [toastMessage, setToastMessage] = useState("");
   const [members, setMembers] = useState<GroupMember[]>(initialMembers);
   const [activeMemberId, setActiveMemberId] = useState<number>(0);
   const [profileTags, setProfileTags] = useState<DietaryTag[]>([
     "Vegan",
     "Nut allergy",
   ]);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [toastOpacity] = useState(() => new Animated.Value(0));
+
+  const showToast = useCallback((message: string) => {
+    if (toastTimer.current !== null) clearTimeout(toastTimer.current);
+    toastOpacity.stopAnimation();
+    setToastMessage(message);
+    Animated.timing(toastOpacity, {
+      toValue: 1,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+    toastTimer.current = setTimeout(() => {
+      Animated.timing(toastOpacity, {
+        toValue: 0,
+        duration: toastFadeOutDurationMs,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) {
+          setToastMessage("");
+          toastTimer.current = null;
+        }
+      });
+    }, toastDurationMs - toastFadeOutDurationMs);
+  }, [toastOpacity]);
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current !== null) clearTimeout(toastTimer.current);
+      toastOpacity.stopAnimation();
+    },
+    [toastOpacity],
+  );
 
   const logout = useCallback(() => {
     setIsLoggedIn(false);
@@ -216,7 +266,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     (memberId: number, updates: Partial<GroupMember>) => {
       setMembers((prev) =>
         prev.map((m) =>
-          m.id === memberId ? { ...m, ...updates, added: true } : m,
+          m.id === memberId ? { ...m, ...updates } : m,
         ),
       );
     },
@@ -238,6 +288,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setIsLoggedIn,
       userEmail,
       setUserEmail,
+      displayName,
+      setDisplayName,
+      showToast,
+      toastMessage,
+      toastOpacity,
       logout,
       members,
       activeMemberId,
@@ -255,6 +310,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [
       isLoggedIn,
       userEmail,
+      displayName,
+      showToast,
+      toastMessage,
+      toastOpacity,
       logout,
       members,
       activeMemberId,
@@ -269,7 +328,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <ToastNotification message={toastMessage} opacity={toastOpacity} />
+    </CartContext.Provider>
+  );
 }
 
 export function useCart() {
