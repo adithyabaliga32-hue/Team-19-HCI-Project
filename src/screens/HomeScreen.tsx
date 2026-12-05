@@ -174,9 +174,18 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.cardDetail}>
                 {savedFavorite.restaurant} · {savedFavorite.milk} ·{" "}
-                {savedFavorite.size}
+                {savedFavorite.size} ·
               </Text>
+              <Text style={styles.cardDetail}>{savedFavorite.whip}</Text>
             </View>
+          </View>
+          <View style={styles.usualDietRest}>
+            <Text style={styles.memberName}>Your Selected Restrictions:</Text>
+            <Text style={[styles.cardDetail, { flexShrink: 1 }]}>
+              {(members[0]?.dietaryTags ?? ["None"])
+                .map((t) => (t === "None" ? "No restrictions" : t))
+                .join(", ")}
+            </Text>
           </View>
           <Pressable onPress={handleQuickOrder} style={styles.quickOrderBtn}>
             <Text style={styles.quickOrderText}>Reorder saved drink</Text>
@@ -303,7 +312,20 @@ export default function HomeScreen() {
             <Pressable
               onPress={() => {
                 setActiveMemberId(member.id);
-                router.push("/Menu");
+                if (member.added) {
+                  router.push({
+                    pathname: "/Customize",
+                    params: {
+                      memberId: String(member.id),
+                      restaurant: member.restaurant,
+                      drink: member.drink,
+                      price: String(member.price),
+                      temperature: member.temperature,
+                    },
+                  });
+                } else {
+                  router.push("/Menu");
+                }
               }}
               style={styles.customizeButton}
             >
@@ -442,6 +464,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   usualRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  usualDietRest: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
   priceText: { color: "#215C47", fontWeight: "700", fontSize: 13 },
   quickOrderBtn: {
     backgroundColor: "#215C47",
