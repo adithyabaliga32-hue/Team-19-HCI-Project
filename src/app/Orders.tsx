@@ -110,7 +110,8 @@ export default function OrdersRoute() {
         <View style={styles.card}>
           {orderedMembers.length === 0 && !submitted ? (
             <Text style={styles.cardDetail}>
-              No drinks added yet. Choose a drink for each person to get started.
+              No drinks added yet. Choose a drink for each person to get
+              started.
             </Text>
           ) : (
             orderedMembers.map((member, index) => (
@@ -127,12 +128,6 @@ export default function OrdersRoute() {
                           : member.dietaryTags.join(" · ")}
                       </Text>
                     </View>
-
-                    {getDietaryConflicts(member).length === 0 && (
-                      <View style={styles.verifiedBadge}>
-                        <Text style={styles.verifiedText}>✓ Verified</Text>
-                      </View>
-                    )}
                   </View>
                 </View>
                 <View style={styles.itemDetails}>
@@ -147,13 +142,22 @@ export default function OrdersRoute() {
                   {member.restaurant} · {member.size} · {member.temperature}
                 </Text>
                 <Text style={styles.cardDetail}>
-                  Milk: {member.milk} · Syrup: {member.syrup} · Topping:{" "}
+                  Milk:{member.milk} · Syrup: {member.syrup} · Topping:{" "}
                   {member.whip}
                 </Text>
                 <Pressable
                   onPress={() => {
                     setActiveMemberId(member.id);
-                    router.push("/Menu");
+                    router.push({
+                      pathname: "/Customize",
+                      params: {
+                        memberId: String(member.id),
+                        restaurant: member.restaurant,
+                        drink: member.drink,
+                        price: String(member.price),
+                        temperature: member.temperature,
+                      },
+                    });
                   }}
                   style={styles.editBtn}
                 >
