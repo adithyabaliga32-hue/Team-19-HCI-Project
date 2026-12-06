@@ -1,7 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { BottomNav } from "../components/BottomNav";
 import { DietaryTag, useCart } from "../context/CartContext";
 
@@ -17,13 +24,21 @@ export default function ProfileScreen() {
   const {
     profileTags,
     setProfileTags,
+    displayName,
+    setDisplayName,
+    showToast,
     logout,
     members,
     updateMemberDietaryTags,
+    updateMemberName,
   } = useCart();
   const [draftTags, setDraftTags] = useState<DietaryTag[]>(profileTags);
+  const [nameDraft, setNameDraft] = useState(displayName);
+  const [savedMessage, setSavedMessage] = useState("");
 
   const toggleTag = (tag: DietaryTag) => {
+    setSavedMessage("");
+    showToast("Dietary preference changed. Save to apply.");
     if (tag === "None") {
       setDraftTags(["None"]);
       return;
@@ -38,11 +53,24 @@ export default function ProfileScreen() {
   };
 
   const savePreferences = () => {
+    const savedName = nameDraft.trim();
+    if (!savedName) {
+      setSavedMessage("Enter a name before saving your profile.");
+      return;
+    }
+
+    setDisplayName(savedName);
+    const currentUserIndex = members.findIndex((member) => member.id === 0);
+    if (currentUserIndex >= 0) {
+      updateMemberName(currentUserIndex, savedName);
+    }
     setProfileTags(draftTags);
     const currentUser = members.find((member) => member.id === 0);
     if (currentUser) {
       updateMemberDietaryTags(currentUser.id, draftTags);
     }
+    setSavedMessage("Your profile and dietary preferences are saved.");
+    showToast("Profile and dietary preferences saved");
   };
 
   const handleLogout = () => {
@@ -52,7 +80,10 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>Dietary Profile</Text>
@@ -72,8 +103,30 @@ export default function ProfileScreen() {
               style={{ textAlign: "center" }}
             />
           </View>
-          <Text style={styles.heroTitle}>You</Text>
+          <Text style={styles.heroTitle}>
+            {nameDraft.trim() || displayName}
+          </Text>
         </View>
+
+        <Text style={styles.sectionTitle}>Profile name</Text>
+        <TextInput
+          accessibilityLabel="Profile name"
+          autoCapitalize="words"
+          maxLength={32}
+          onChangeText={(value) => {
+            setNameDraft(value);
+            setSavedMessage("");
+          }}
+          onSubmitEditing={savePreferences}
+          placeholder="Enter your name"
+          returnKeyType="done"
+          style={styles.nameInput}
+          value={nameDraft}
+        />
+        <Text style={styles.helperText}>
+          Your name appears on Home and in your group order. Tap Save
+          preferences to keep changes.
+        </Text>
 
         <Text style={styles.sectionTitle}>Dietary restrictions</Text>
         {tagOptions.map((tag) => {
@@ -102,7 +155,30 @@ export default function ProfileScreen() {
           );
         })}
 
-        <Pressable onPress={savePreferences} style={styles.saveBtn}>
+        {savedMessage !== "" && (
+          <View
+            accessibilityLiveRegion="polite"
+            style={[
+              styles.statusBanner,
+              nameDraft.trim() && styles.statusBannerSuccess,
+            ]}
+          >
+            <Text
+              style={[
+                styles.statusText,
+                nameDraft.trim() && styles.statusTextSuccess,
+              ]}
+            >
+              {savedMessage}
+            </Text>
+          </View>
+        )}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={savePreferences}
+          style={styles.saveBtn}
+        >
           <Text style={styles.saveBtnText}>Save preferences</Text>
         </Pressable>
 
@@ -172,6 +248,25 @@ const styles = StyleSheet.create({
   },
   checkboxSelected: { backgroundColor: "#215C47", borderColor: "#215C47" },
   tagText: { fontSize: 12, color: "#252A26" },
+  helperText: { fontSize: 11, color: "#68716A", marginTop: -6 },
+  nameInput: {
+    borderWidth: 1,
+    borderColor: "#E5E3DC",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    backgroundColor: "#FFF",
+    color: "#252A26",
+    fontSize: 13,
+  },
+  statusBanner: {
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: "#FFF1EF",
+  },
+  statusBannerSuccess: { backgroundColor: "#E6F3EA" },
+  statusText: { color: "#9A3028", fontSize: 12 },
+  statusTextSuccess: { color: "#215C47" },
   saveBtn: {
     backgroundColor: "#215C47",
     padding: 14,

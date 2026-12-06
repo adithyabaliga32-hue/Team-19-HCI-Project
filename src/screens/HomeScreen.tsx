@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Modal,
   Pressable,
@@ -7,11 +7,13 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type ScrollViewInstance,
   View,
 } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { BottomNav } from "../components/BottomNav";
 import { DrinkArtwork } from "../components/DrinkArtwork";
+import { ToastNotification } from "../components/ToastNotification";
 import { DietaryTag, useCart } from "../context/CartContext";
 
 const restaurants = ["Starbucks", "TeaCo"];
@@ -32,6 +34,10 @@ const money = (val: number) =>
 export default function HomeScreen() {
   const {
     members,
+    displayName,
+    showToast,
+    toastMessage,
+    toastOpacity,
     addMember,
     removeMember,
     updateMemberName,
@@ -45,16 +51,32 @@ export default function HomeScreen() {
   const [editingNameId, setEditingNameId] = useState<number | null>(null);
   const [nameDraft, setNameDraft] = useState("");
   const [showDietaryModal, setShowDietaryModal] = useState(false);
+  const [addedMemberId, setAddedMemberId] = useState<number | null>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const previousMemberCount = useRef(members.length);
 
   const allTags = members.flatMap((m) => m.dietaryTags);
   const groupDietarySummary = [...new Set(allTags)]
     .map((tag) => (tag === "None" ? "No restrictions" : tag))
     .join(" · ");
+  const orderedMemberCount = members.filter((member) => member.added).length;
+
+  useEffect(() => {
+    if (members.length > previousMemberCount.current) {
+      const newMember = members[members.length - 1];
+      setAddedMemberId(newMember.id);
+      requestAnimationFrame(() =>
+        scrollViewRef.current?.scrollToEnd({ animated: true }),
+      );
+    }
+    previousMemberCount.current = members.length;
+  }, [members]);
 
   const handleSaveName = (index: number) => {
-    if (nameDraft.trim()) {
-      updateMemberName(index, nameDraft.trim());
-    }
+    const savedName = nameDraft.trim();
+    if (!savedName) return;
+    updateMemberName(index, savedName);
+    showToast(`${savedName}'s name updated`);
     setEditingNameId(null);
     setNameDraft("");
   };
@@ -71,6 +93,7 @@ export default function HomeScreen() {
         milk: savedFavorite.milk,
         whip: savedFavorite.whip,
         size: savedFavorite.size,
+        added: true,
       });
     }
     router.push("/Menu");
@@ -79,6 +102,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.root}>
       <ScrollView
+        ref={scrollViewRef}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
@@ -88,7 +112,9 @@ export default function HomeScreen() {
             <Text style={styles.avatarHeaderText}>SF</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>ServeFlow</Text>
+            <Text style={styles.headerTitle}>
+              {displayName === "You" ? "ServeFlow" : `Hi, ${displayName}`}
+            </Text>
             <Text style={styles.headerSubtitle}>UT Dallas · Student Union</Text>
           </View>
         </View>
@@ -128,7 +154,7 @@ export default function HomeScreen() {
 
         {/* --- YOUR USUAL CARD WITH DRINK IMAGE --- */}
         <View style={styles.sectionHeading}>
-          <Text style={styles.sectionTitle}>Your usual</Text>
+          <Text style={styles.sectionTitle}>Saved Drinks</Text>
         </View>
         <View style={styles.usualCard}>
           <View style={styles.usualRow}>
@@ -148,12 +174,21 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.cardDetail}>
                 {savedFavorite.restaurant} · {savedFavorite.milk} ·{" "}
-                {savedFavorite.size}
+                {savedFavorite.size} ·
               </Text>
+              <Text style={styles.cardDetail}>{savedFavorite.whip}</Text>
             </View>
           </View>
+          <View style={styles.usualDietRest}>
+            <Text style={styles.memberName}>Your Selected Restrictions:</Text>
+            <Text style={[styles.cardDetail, { flexShrink: 1 }]}>
+              {(members[0]?.dietaryTags ?? ["None"])
+                .map((t) => (t === "None" ? "No restrictions" : t))
+                .join(", ")}
+            </Text>
+          </View>
           <Pressable onPress={handleQuickOrder} style={styles.quickOrderBtn}>
-            <Text style={styles.quickOrderText}>Quick order</Text>
+            <Text style={styles.quickOrderText}>Reorder saved drink</Text>
           </Pressable>
         </View>
 
@@ -167,12 +202,19 @@ export default function HomeScreen() {
 
         <View style={styles.crewBanner}>
           <Text style={styles.crewIcon}>♧</Text>
-          <View>
-            <Text style={styles.crewTitle}>Your crew</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.crewTitle}>Group order progress</Text>
             <Text style={styles.cardDetail}>
-              {members.length} {members.length === 1 ? "person" : "people"}
+              {orderedMemberCount} of {members.length} people have a drink
             </Text>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/Orders")}
+            style={styles.reviewGroupButton}
+          >
+            <Text style={styles.reviewGroupButtonText}>Review order</Text>
+          </Pressable>
         </View>
 
         <Pressable
@@ -220,6 +262,14 @@ export default function HomeScreen() {
                 </Text>
               </View>
             </View>
+            {addedMemberId === member.id && (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.addedMemberMessage}
+              >
+                {member.name} added to your group
+              </Text>
+            )}
 
             <View style={styles.memberActions}>
               {editingNameId === member.id ? (
@@ -242,7 +292,10 @@ export default function HomeScreen() {
               )}
               <Pressable
                 disabled={members.length <= 1}
-                onPress={() => removeMember(index)}
+                onPress={() => {
+                  removeMember(index);
+                  showToast(`${member.name} removed from group`);
+                }}
                 style={styles.actionBtn}
               >
                 <Text
@@ -259,7 +312,20 @@ export default function HomeScreen() {
             <Pressable
               onPress={() => {
                 setActiveMemberId(member.id);
-                router.push("/Menu");
+                if (member.added) {
+                  router.push({
+                    pathname: "/Customize",
+                    params: {
+                      memberId: String(member.id),
+                      restaurant: member.restaurant,
+                      drink: member.drink,
+                      price: String(member.price),
+                      temperature: member.temperature,
+                    },
+                  });
+                } else {
+                  router.push("/Menu");
+                }
               }}
               style={styles.customizeButton}
             >
@@ -300,7 +366,10 @@ export default function HomeScreen() {
                       return (
                         <Pressable
                           key={tag}
-                          onPress={() => toggleMemberDietaryTag(index, tag)}
+                          onPress={() => {
+                            toggleMemberDietaryTag(index, tag);
+                            showToast(`${member.name}'s dietary tags updated`);
+                          }}
                           style={[
                             styles.tagChip,
                             active && styles.tagChipActive,
@@ -327,6 +396,7 @@ export default function HomeScreen() {
                 <Text style={styles.closeModalText}>Done</Text>
               </Pressable>
             </View>
+            <ToastNotification message={toastMessage} opacity={toastOpacity} />
           </View>
         </Modal>
       </ScrollView>
@@ -394,6 +464,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   usualRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  usualDietRest: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
   priceText: { color: "#215C47", fontWeight: "700", fontSize: 13 },
   quickOrderBtn: {
     backgroundColor: "#215C47",
@@ -413,6 +489,21 @@ const styles = StyleSheet.create({
   crewIcon: { fontSize: 24, color: "#215C47" },
   crewTitle: { fontSize: 13, fontWeight: "700", color: "#252A26" },
   cardDetail: { fontSize: 11, color: "#68716A" },
+  reviewGroupButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: "#215C47",
+  },
+  reviewGroupButtonText: { color: "#FFF", fontSize: 10, fontWeight: "700" },
+  addedMemberMessage: {
+    color: "#215C47",
+    fontSize: 11,
+    fontWeight: "700",
+    backgroundColor: "#E6F3EA",
+    padding: 8,
+    borderRadius: 10,
+  },
   tagSettings: {
     flexDirection: "row",
     alignItems: "center",
