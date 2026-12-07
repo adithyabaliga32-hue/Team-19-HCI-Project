@@ -88,7 +88,6 @@ export default function CustomizeScreen() {
         ? `${currentMember.name}'s drink updated`
         : `${currentMember.drink} added for ${currentMember.name}`,
     );
-    // Return to Menu retaining the target member ID in route parameters
     router.push({
       pathname: "/Menu",
       params: { memberId: currentMember.id },
@@ -127,14 +126,12 @@ export default function CustomizeScreen() {
           </View>
         </View>
 
-        {/* DIETARY CONFLICT NOTICES */}
         {conflicts.map((c) => (
           <View key={c} style={styles.conflictCard}>
             <Text style={styles.conflictText}>⚠ {c}</Text>
           </View>
         ))}
 
-        {/* SIZE */}
         <Text style={styles.sectionTitle}>Size</Text>
         <View style={styles.chipRow}>
           {["Tall", "Grande", "Venti"].map((size) => (
@@ -155,7 +152,6 @@ export default function CustomizeScreen() {
           ))}
         </View>
 
-        {/* TEMPERATURE */}
         <Text style={styles.sectionTitle}>Temperature</Text>
         <View style={styles.chipRow}>
           {["Hot", "Iced"].map((temp) => (
@@ -179,7 +175,6 @@ export default function CustomizeScreen() {
           ))}
         </View>
 
-        {/* MILK */}
         <Text style={styles.sectionTitle}>Milk</Text>
         <View style={styles.chipRow}>
           {["Oat milk", "2% milk", "Almond milk", "No milk"].map((milk) => (
@@ -200,7 +195,6 @@ export default function CustomizeScreen() {
           ))}
         </View>
 
-        {/* SYRUP */}
         <Text style={styles.sectionTitle}>Syrup</Text>
         <View style={styles.chipRow}>
           {["No syrup", "Vanilla syrup", "Caramel syrup", "Hazelnut syrup"].map(
@@ -226,7 +220,6 @@ export default function CustomizeScreen() {
           )}
         </View>
 
-        {/* TOPPING */}
         <Text style={styles.sectionTitle}>Topping</Text>
         <View style={styles.chipRow}>
           {["Dairy whip", "Vegan whip", "No topping"].map((whip) => (
@@ -247,7 +240,6 @@ export default function CustomizeScreen() {
           ))}
         </View>
 
-        {/* SAVE BUTTON */}
         <Pressable
           disabled={conflicts.length > 0}
           onPress={handleSave}

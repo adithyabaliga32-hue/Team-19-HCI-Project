@@ -44,7 +44,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
           />
         );
     }
-  }; // <--- Notice renderIcon ends here
+  };
 
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.7} onPress={onPress}>

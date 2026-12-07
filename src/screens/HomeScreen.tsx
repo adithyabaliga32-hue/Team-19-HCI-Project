@@ -106,7 +106,6 @@ export default function HomeScreen() {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        {/* --- HEADER --- */}
         <View style={styles.header}>
           <View style={styles.avatarHeader}>
             <Text style={styles.avatarHeaderText}>SF</Text>
@@ -119,7 +118,6 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* --- RESTAURANT SELECTION --- */}
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>Nearby restaurants</Text>
         </View>
@@ -152,7 +150,6 @@ export default function HomeScreen() {
           })}
         </ScrollView>
 
-        {/* --- YOUR USUAL CARD WITH DRINK IMAGE --- */}
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>Saved Drinks</Text>
         </View>
@@ -192,7 +189,6 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* --- GROUP ORDER SECTION --- */}
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>Group order</Text>
           <Text style={styles.sectionCount}>
@@ -229,7 +225,6 @@ export default function HomeScreen() {
           <Text style={styles.mutedText}>›</Text>
         </Pressable>
 
-        {/* Group Members List */}
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>Group members</Text>
           <Pressable onPress={addMember} style={styles.addMemberButton}>
@@ -338,7 +333,6 @@ export default function HomeScreen() {
           </View>
         ))}
 
-        {/* DIETARY TAGS MODAL */}
         <Modal visible={showDietaryModal} transparent animationType="slide">
           <View style={styles.modalOverlay}>
             <View style={styles.modalSheet}>

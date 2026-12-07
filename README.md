@@ -41,7 +41,6 @@ npm run lint
 npm run typecheck
 ```
 
-
 How the UI Functions
 Customers select beverages, review dietary information, customize ingredients, and check their order before payment. When a supported customization conflicts with dietary preferences or another ingredient selection, the UI displays a prompt or warning and offers an alternative.
 
@@ -96,7 +95,6 @@ The vegan-whip prompt does not appear	Select oat milk while dairy whipped cream 
 The hazelnut warning does not appear	Confirm that the drink belongs to Person B and that Person B has the nut-allergy tag.
 A change is missing from the summary	Confirm the customization before adding the drink, then review the correct participant’s item.
 Content extends below the screen	Scroll within the mobile interface in portrait orientation.
-
 
 Before Submission
 Test all three tasks from beginning to end. State which payment, order-submission, dietary-label, and preparation-estimate behaviors are simulated or incomplete.
