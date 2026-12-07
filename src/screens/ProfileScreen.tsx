@@ -93,7 +93,6 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* HERO CARD */}
         <View style={styles.heroCard}>
           <View style={styles.avatar}>
             <Ionicons

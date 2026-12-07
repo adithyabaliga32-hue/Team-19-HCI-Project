@@ -44,7 +44,6 @@ export default function LoginScreen() {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        {/* LOGO & HERO */}
         <View style={styles.heroSection}>
           <View style={styles.logoBadge}>
             <Text style={styles.logoBadgeText}>SF</Text>
@@ -55,7 +54,6 @@ export default function LoginScreen() {
           </Text>
         </View>
 
-        {/* LOGIN FORM CARD */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Sign In</Text>
 

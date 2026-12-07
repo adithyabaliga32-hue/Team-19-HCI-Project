@@ -64,7 +64,6 @@ export default function OrdersRoute() {
   };
 
   const confirmOrder = () => {
-    // Revalidate in case dietary preferences changed before confirmation.
     const conflicts = orderedMembers.flatMap((member) =>
       getDietaryConflicts(member).map((conflict) => ({
         member,
@@ -92,7 +91,6 @@ export default function OrdersRoute() {
     setCheckoutError("");
     setSubmitted(true);
 
-    // Clear the cart items in CartContext after successful confirmation
     clearCart();
   };
 
@@ -106,7 +104,6 @@ export default function OrdersRoute() {
           drink
         </Text>
 
-        {/* ORDER ITEMS CARD */}
         <View style={styles.card}>
           {orderedMembers.length === 0 && !submitted ? (
             <Text style={styles.cardDetail}>
@@ -193,7 +190,6 @@ export default function OrdersRoute() {
           )}
         </View>
 
-        {/* PICKUP & PAYMENT CARD */}
         <View style={styles.card}>
           <Text style={styles.cardHeading}>⌖ Starbucks UTD</Text>
           <Text style={styles.cardDetail}>Student Union · Pickup counter</Text>
@@ -203,7 +199,6 @@ export default function OrdersRoute() {
           <Text style={styles.cardDetail}>Payment method</Text>
         </View>
 
-        {/* PRICE SUMMARY CARD */}
         <View style={styles.card}>
           <View style={styles.priceRow}>
             <Text style={styles.cardDetail}>Subtotal</Text>
@@ -237,7 +232,6 @@ export default function OrdersRoute() {
           </View>
         )}
 
-        {/* PLACE ORDER BUTTON */}
         {orderedMembers.length > 0 && !submitted && (
           <Pressable onPress={handlePlaceOrder} style={styles.submitBtn}>
             <Text style={styles.submitBtnText}>

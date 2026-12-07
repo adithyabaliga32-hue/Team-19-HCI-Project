@@ -1,4 +1,3 @@
-// src/app/_layout.tsx
 import { Slot } from "expo-router";
 import { StatusBar, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
