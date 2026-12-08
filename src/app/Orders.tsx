@@ -19,11 +19,18 @@ export default function OrdersRoute() {
 
   const [submitted, setSubmitted] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [submittedOrder, setSubmittedOrder] = useState<{
+    members: typeof members;
+    subtotal: number;
+    tax: number;
+    total: number;
+  } | null>(null);
   const [checkoutError, setCheckoutError] = useState("");
   const [conflictMemberId, setConflictMemberId] = useState<number | null>(null);
 
   const orderedMembers = members.filter((m) => m.added);
   const membersWithoutDrinks = members.filter((member) => !member.added);
+  const totalMembers = members.length;
   const subtotal = orderedMembers.reduce(
     (acc, m) => acc + m.price * m.quantity,
     0,
@@ -89,8 +96,15 @@ export default function OrdersRoute() {
 
     setShowConfirmation(false);
     setCheckoutError("");
-    setSubmitted(true);
 
+    setSubmittedOrder({
+      members: orderedMembers.map((member) => ({ ...member })),
+      subtotal,
+      tax,
+      total,
+    });
+
+    setSubmitted(true);
     clearCart();
   };
 
@@ -99,9 +113,8 @@ export default function OrdersRoute() {
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.headerTitle}>Group Summary</Text>
         <Text style={styles.headerSubtitle}>
-          {orderedMembers.length}{" "}
-          {orderedMembers.length === 1 ? "person" : "people"} · Review each
-          drink
+          {orderedMembers.length}/{totalMembers} members ready ·{" "}
+          {membersWithoutDrinks.length} still need drinks
         </Text>
 
         <View style={styles.card}>
@@ -240,14 +253,52 @@ export default function OrdersRoute() {
           </Pressable>
         )}
 
-        {submitted && (
-          <View style={styles.successBanner}>
-            <Text style={styles.successTitle}>✓ Order Submitted!</Text>
-            <Text style={styles.successDetail}>
-              Your simulated group order has been confirmed. Pickup at Starbucks
-              UTD in approximately 10 minutes.
-            </Text>
-          </View>
+        {submitted && submittedOrder && (
+          <>
+            <View style={styles.successBanner}>
+              <Text style={styles.successTitle}>✓ Order Submitted!</Text>
+              <Text style={styles.successDetail}>
+                Your simulated group order has been confirmed. Pickup at
+                Starbucks UTD in approximately 10 minutes.
+              </Text>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.cardHeading}>Submitted Order</Text>
+
+              {submittedOrder.members.map((member) => (
+                <View key={member.id} style={styles.itemDetails}>
+                  <Text style={styles.bodyText}>
+                    {member.name}: {member.quantity} × {member.drink}
+                  </Text>
+                  <Text style={styles.bodyText}>
+                    {money(member.price * member.quantity)}
+                  </Text>
+                </View>
+              ))}
+
+              <View style={styles.divider} />
+
+              <View style={styles.priceRow}>
+                <Text style={styles.cardDetail}>Subtotal</Text>
+                <Text style={styles.bodyText}>
+                  {money(submittedOrder.subtotal)}
+                </Text>
+              </View>
+
+              <View style={styles.priceRow}>
+                <Text style={styles.cardDetail}>Estimated tax</Text>
+                <Text style={styles.bodyText}>{money(submittedOrder.tax)}</Text>
+              </View>
+
+              <View style={styles.priceRow}>
+                <Text style={styles.cardHeading}>Final Total</Text>
+                <Text style={styles.totalText}>
+                  {money(submittedOrder.total)}
+                </Text>
+              </View>
+            </View>
+          </>
         )}
       </ScrollView>
       <Modal
@@ -259,6 +310,16 @@ export default function OrdersRoute() {
         <View style={styles.modalOverlay}>
           <View style={styles.confirmationCard}>
             <Text style={styles.confirmationTitle}>Confirm Group Order</Text>
+
+            {membersWithoutDrinks.length > 0 && (
+              <Text style={styles.errorText}>
+                ⚠ The following members still need drinks:
+                {"\n"}
+                {membersWithoutDrinks.map((member) => member.name).join(", ")}
+                {"\n\n"}
+                Do you want to continue without adding their drinks?
+              </Text>
+            )}
 
             <Text style={styles.confirmationDetail}>
               {orderedMembers.length} drink(s) verified
@@ -277,7 +338,11 @@ export default function OrdersRoute() {
             <Text style={styles.confirmationTotal}>Total: {money(total)}</Text>
 
             <Pressable style={styles.submitBtn} onPress={confirmOrder}>
-              <Text style={styles.submitBtnText}>Confirm Order</Text>
+              <Text style={styles.submitBtnText}>
+                {membersWithoutDrinks.length > 0
+                  ? "Continue Without Missing Drinks"
+                  : "Confirm Order"}
+              </Text>
             </Pressable>
 
             <Pressable
