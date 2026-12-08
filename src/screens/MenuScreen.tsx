@@ -283,8 +283,8 @@ export default function MenuScreen() {
               ]}
             >
               {isSelected
-                ? "Customize"
-                : `Select for ${targetMember?.name ?? "Group"}`}
+                ? "Edit Customizations"
+                : `Customize for ${targetMember?.name ?? "Group"}`}
             </Text>
           </Pressable>
         </View>
