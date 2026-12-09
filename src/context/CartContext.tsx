@@ -255,26 +255,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleMemberDietaryTag = useCallback(
-    (index: number, tag: DietaryTag) => {
-      setMembers((prev) =>
-        prev.map((m, i) => {
-          if (i !== index) return m;
-          if (tag === "None") return { ...m, dietaryTags: ["None"] };
+  (index: number, tag: DietaryTag) => {
+    setMembers((prev) =>
+      prev.map((m, i) => {
+        if (i !== index) return m;
 
+        let updatedTags: DietaryTag[];
+        if (tag === "None") {
+          updatedTags = ["None"];
+        } else {
           const filtered = m.dietaryTags.filter((t) => t !== "None");
           const exists = filtered.includes(tag);
-          const updated = exists
+          const next = exists
             ? filtered.filter((t) => t !== tag)
             : [...filtered, tag];
-          return {
-            ...m,
-            dietaryTags: updated.length === 0 ? ["None"] : updated,
-          };
-        }),
-      );
-    },
-    [],
-  );
+          updatedTags = next.length === 0 ? ["None"] : next;
+        }
+
+        if (m.id === 0) {
+          setProfileTags(updatedTags);
+        }
+
+        return { ...m, dietaryTags: updatedTags };
+      }),
+    );
+  },
+  [],
+);
 
   const updateMemberCustomization = useCallback(
     (memberId: number, updates: Partial<GroupMember>) => {
