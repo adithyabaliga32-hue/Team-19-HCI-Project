@@ -115,36 +115,6 @@ const initialMembers: GroupMember[] = [
     quantity: 1,
     added: false,
   },
-  {
-    id: 1,
-    name: "Person B",
-    dietaryTags: ["Nut allergy"],
-    restaurant: "Starbucks",
-    drink: "Cold Brew",
-    size: "Grande",
-    temperature: "Iced",
-    milk: "No milk",
-    syrup: "Vanilla syrup",
-    whip: "No topping",
-    price: 4.25,
-    quantity: 1,
-    added: false,
-  },
-  {
-    id: 2,
-    name: "Person C",
-    dietaryTags: ["None"],
-    restaurant: "Starbucks",
-    drink: "Americano",
-    size: "Grande",
-    temperature: "Hot",
-    milk: "No milk",
-    syrup: "No syrup",
-    whip: "No topping",
-    price: 3.45,
-    quantity: 1,
-    added: false,
-  },
 ];
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -243,7 +213,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const removeMember = useCallback((index: number) => {
     setMembers((prev) => {
-      if (prev.length <= 1) return prev;
+      if (prev.length <= 1 || prev[index]?.id === 0) return prev;
       return prev.filter((_, i) => i !== index);
     });
   }, []);
