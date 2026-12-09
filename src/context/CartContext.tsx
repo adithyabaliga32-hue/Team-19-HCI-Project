@@ -61,6 +61,13 @@ export function getDietaryConflicts(member: GroupMember) {
   return conflicts;
 }
 
+type SubmittedOrder = {
+  members: GroupMember[];
+  subtotal: number;
+  tax: number;
+  total: number;
+};
+
 type CartContextType = {
   isLoggedIn: boolean;
   setIsLoggedIn: (val: boolean) => void;
@@ -88,6 +95,8 @@ type CartContextType = {
 
   updateMemberDietaryTags: (memberId: number, tags: DietaryTag[]) => void;
   clearCart: () => void;
+  submittedOrder: SubmittedOrder | null;
+  setSubmittedOrder: (order: SubmittedOrder | null) => void;
 };
 
 const initialMembers: GroupMember[] = [
@@ -146,6 +155,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [displayName, setDisplayName] = useState("Person A");
   const [toastMessage, setToastMessage] = useState("");
   const [members, setMembers] = useState<GroupMember[]>(initialMembers);
+  const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(null,);
   const [activeMemberId, setActiveMemberId] = useState<number>(0);
   const [profileTags, setProfileTags] = useState<DietaryTag[]>([
     "Vegan",
@@ -191,6 +201,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     setIsLoggedIn(false);
     setUserEmail("");
+    setSubmittedOrder(null);
   }, []);
 
   const clearCart = useCallback(() => {
@@ -307,6 +318,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updateMemberCustomization,
       updateMemberDietaryTags,
       clearCart,
+      submittedOrder,
+      setSubmittedOrder,
     }),
     [
       isLoggedIn,
@@ -326,6 +339,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updateMemberCustomization,
       updateMemberDietaryTags,
       clearCart,
+      submittedOrder,
     ],
   );
 

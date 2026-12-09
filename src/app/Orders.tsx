@@ -15,22 +15,26 @@ const money = (val: number) =>
   val.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export default function OrdersRoute() {
-  const { members, setActiveMemberId, clearCart } = useCart();
+  const {
+    members,
+    setActiveMemberId,
+    clearCart,
+    submittedOrder,
+    setSubmittedOrder,
+    showToast,
+  } = useCart();
 
-  const [submitted, setSubmitted] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [submittedOrder, setSubmittedOrder] = useState<{
-    members: typeof members;
-    subtotal: number;
-    tax: number;
-    total: number;
-  } | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<"draft" | "submitted" | null>(
+    null,
+  );
   const [checkoutError, setCheckoutError] = useState("");
   const [conflictMemberId, setConflictMemberId] = useState<number | null>(null);
 
   const orderedMembers = members.filter((m) => m.added);
   const membersWithoutDrinks = members.filter((member) => !member.added);
   const totalMembers = members.length;
+  const showDraft = !submittedOrder || orderedMembers.length > 0;
   const subtotal = orderedMembers.reduce(
     (acc, m) => acc + m.price * m.quantity,
     0,
@@ -104,156 +108,185 @@ export default function OrdersRoute() {
       total,
     });
 
-    setSubmitted(true);
     clearCart();
+  };
+
+  const confirmCancellation = () => {
+    if (cancelTarget === "draft") {
+      clearCart();
+      setCheckoutError("");
+      setConflictMemberId(null);
+    } else if (cancelTarget === "submitted") {
+      setSubmittedOrder(null);
+    } else {
+      return;
+    }
+
+    setCancelTarget(null);
+    showToast(
+      cancelTarget === "draft" ? "Draft order cleared." : "Order canceled.",
+    );
   };
 
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.headerTitle}>Group Summary</Text>
-        <Text style={styles.headerSubtitle}>
-          {orderedMembers.length}/{totalMembers} members ready ·{" "}
-          {membersWithoutDrinks.length} still need drinks
-        </Text>
-
-        <View style={styles.card}>
-          {orderedMembers.length === 0 && !submitted ? (
-            <Text style={styles.cardDetail}>
-              No drinks added yet. Choose a drink for each person to get
-              started.
+        {showDraft && (
+          <>
+            <Text style={styles.headerSubtitle}>
+              {orderedMembers.length}/{totalMembers} members ready ·{" "}
+              {membersWithoutDrinks.length} still need drinks
             </Text>
-          ) : (
-            orderedMembers.map((member, index) => (
-              <View key={member.id} style={styles.itemRow}>
-                {index > 0 && <View style={styles.divider} />}
-                <View style={styles.itemHeader}>
-                  <Text style={styles.memberName}>♙ {member.name}</Text>
 
-                  <View style={styles.badgeContainer}>
-                    <View style={styles.tagBadge}>
-                      <Text style={styles.tagText}>
-                        {member.dietaryTags.includes("None")
-                          ? "No restrictions"
-                          : member.dietaryTags.join(" · ")}
+            <View style={styles.card}>
+              {orderedMembers.length === 0 ? (
+                <Text style={styles.cardDetail}>
+                  No drinks added yet. Choose a drink for each person to get
+                  started.
+                </Text>
+              ) : (
+                orderedMembers.map((member, index) => (
+                  <View key={member.id} style={styles.itemRow}>
+                    {index > 0 && <View style={styles.divider} />}
+                    <View style={styles.itemHeader}>
+                      <Text style={styles.memberName}>♙ {member.name}</Text>
+
+                      <View style={styles.badgeContainer}>
+                        <View style={styles.tagBadge}>
+                          <Text style={styles.tagText}>
+                            {member.dietaryTags.includes("None")
+                              ? "No restrictions"
+                              : member.dietaryTags.join(" · ")}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                    <View style={styles.itemDetails}>
+                      <Text style={styles.bodyText}>
+                        {member.quantity} × {member.drink}
+                      </Text>
+                      <Text style={styles.bodyText}>
+                        {money(member.price * member.quantity)}
                       </Text>
                     </View>
+                    <Text style={styles.cardDetail}>
+                      {member.restaurant} · {member.size} · {member.temperature}
+                    </Text>
+                    <Text style={styles.cardDetail}>
+                      Milk:{member.milk} · Syrup: {member.syrup} · Topping:{" "}
+                      {member.whip}
+                    </Text>
+                    <Pressable
+                      onPress={() => {
+                        setActiveMemberId(member.id);
+                        router.push({
+                          pathname: "/Customize",
+                          params: {
+                            memberId: String(member.id),
+                            restaurant: member.restaurant,
+                            drink: member.drink,
+                            price: String(member.price),
+                            temperature: member.temperature,
+                          },
+                        });
+                      }}
+                      style={styles.editBtn}
+                    >
+                      <Text style={styles.editBtnText}>
+                        Edit {member.name}&apos;s drink
+                      </Text>
+                    </Pressable>
                   </View>
+                ))
+              )}
+              {membersWithoutDrinks.length > 0 && (
+                <View style={styles.pendingMembers}>
+                  <View style={styles.divider} />
+                  <Text style={styles.cardHeading}>Drinks still needed</Text>
+                  {membersWithoutDrinks.map((member) => (
+                    <View key={member.id} style={styles.pendingMemberRow}>
+                      <Text style={styles.bodyText}>{member.name}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => {
+                          setActiveMemberId(member.id);
+                          router.push("/Menu");
+                        }}
+                        style={styles.editBtn}
+                      >
+                        <Text style={styles.editBtnText}>
+                          Choose a drink for {member.name}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ))}
                 </View>
-                <View style={styles.itemDetails}>
-                  <Text style={styles.bodyText}>
-                    {member.quantity} × {member.drink}
-                  </Text>
-                  <Text style={styles.bodyText}>
-                    {money(member.price * member.quantity)}
-                  </Text>
-                </View>
-                <Text style={styles.cardDetail}>
-                  {member.restaurant} · {member.size} · {member.temperature}
-                </Text>
-                <Text style={styles.cardDetail}>
-                  Milk:{member.milk} · Syrup: {member.syrup} · Topping:{" "}
-                  {member.whip}
-                </Text>
+              )}
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.cardHeading}>⌖ Starbucks UTD</Text>
+              <Text style={styles.cardDetail}>Student Union · Pickup counter</Text>
+              <Text style={styles.readyText}>Ready in ~10 min</Text>
+              <View style={styles.divider} />
+              <Text style={styles.cardHeading}>▱ Visa ending 1234</Text>
+              <Text style={styles.cardDetail}>Payment method</Text>
+            </View>
+
+            <View style={styles.card}>
+              <View style={styles.priceRow}>
+                <Text style={styles.cardDetail}>Subtotal</Text>
+                <Text style={styles.bodyText}>{money(subtotal)}</Text>
+              </View>
+              <View style={styles.priceRow}>
+                <Text style={styles.cardDetail}>Estimated tax</Text>
+                <Text style={styles.bodyText}>{money(tax)}</Text>
+              </View>
+              <View style={styles.divider} />
+              <View style={styles.priceRow}>
+                <Text style={styles.cardHeading}>Total</Text>
+                <Text style={styles.totalText}>{money(total)}</Text>
+              </View>
+            </View>
+
+            {checkoutError !== "" && (
+              <View style={styles.errorCard}>
+                <Text style={styles.errorText}>⚠ {checkoutError}</Text>
                 <Pressable
                   onPress={() => {
-                    setActiveMemberId(member.id);
-                    router.push({
-                      pathname: "/Customize",
-                      params: {
-                        memberId: String(member.id),
-                        restaurant: member.restaurant,
-                        drink: member.drink,
-                        price: String(member.price),
-                        temperature: member.temperature,
-                      },
-                    });
+                    setCheckoutError("");
+                    if (conflictMemberId !== null) {
+                      setActiveMemberId(conflictMemberId);
+                    }
+                    router.push("/Menu");
                   }}
-                  style={styles.editBtn}
                 >
-                  <Text style={styles.editBtnText}>
-                    Edit {member.name}&apos;s drink
-                  </Text>
+                  <Text style={styles.errorLink}>Review and edit drinks</Text>
                 </Pressable>
               </View>
-            ))
-          )}
-          {!submitted && membersWithoutDrinks.length > 0 && (
-            <View style={styles.pendingMembers}>
-              <View style={styles.divider} />
-              <Text style={styles.cardHeading}>Drinks still needed</Text>
-              {membersWithoutDrinks.map((member) => (
-                <View key={member.id} style={styles.pendingMemberRow}>
-                  <Text style={styles.bodyText}>{member.name}</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      setActiveMemberId(member.id);
-                      router.push("/Menu");
-                    }}
-                    style={styles.editBtn}
-                  >
-                    <Text style={styles.editBtnText}>
-                      Choose a drink for {member.name}
-                    </Text>
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
+            )}
 
-        <View style={styles.card}>
-          <Text style={styles.cardHeading}>⌖ Starbucks UTD</Text>
-          <Text style={styles.cardDetail}>Student Union · Pickup counter</Text>
-          <Text style={styles.readyText}>Ready in ~10 min</Text>
-          <View style={styles.divider} />
-          <Text style={styles.cardHeading}>▱ Visa ending 1234</Text>
-          <Text style={styles.cardDetail}>Payment method</Text>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.priceRow}>
-            <Text style={styles.cardDetail}>Subtotal</Text>
-            <Text style={styles.bodyText}>{money(subtotal)}</Text>
-          </View>
-          <View style={styles.priceRow}>
-            <Text style={styles.cardDetail}>Estimated tax</Text>
-            <Text style={styles.bodyText}>{money(tax)}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.priceRow}>
-            <Text style={styles.cardHeading}>Total</Text>
-            <Text style={styles.totalText}>{money(total)}</Text>
-          </View>
-        </View>
-
-        {checkoutError !== "" && (
-          <View style={styles.errorCard}>
-            <Text style={styles.errorText}>⚠ {checkoutError}</Text>
-            <Pressable
-              onPress={() => {
-                setCheckoutError("");
-                if (conflictMemberId !== null) {
-                  setActiveMemberId(conflictMemberId);
-                }
-                router.push("/Menu");
-              }}
-            >
-              <Text style={styles.errorLink}>Review and edit drinks</Text>
-            </Pressable>
-          </View>
+            {orderedMembers.length > 0 && (
+              <>
+                <Pressable onPress={handlePlaceOrder} style={styles.submitBtn}>
+                  <Text style={styles.submitBtnText}>
+                    Place Group Order · {money(total)}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setCancelTarget("draft")}
+                  style={styles.cancelBtn}
+                >
+                  <Text style={styles.cancelText}>Cancel Draft Order</Text>
+                </Pressable>
+              </>
+            )}
+          </>
         )}
 
-        {orderedMembers.length > 0 && !submitted && (
-          <Pressable onPress={handlePlaceOrder} style={styles.submitBtn}>
-            <Text style={styles.submitBtnText}>
-              Place Group Order · {money(total)}
-            </Text>
-          </Pressable>
-        )}
-
-        {submitted && submittedOrder && (
+        {submittedOrder && (
           <>
             <View style={styles.successBanner}>
               <Text style={styles.successTitle}>✓ Order Submitted!</Text>
@@ -298,6 +331,13 @@ export default function OrdersRoute() {
                 </Text>
               </View>
             </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setCancelTarget("submitted")}
+              style={styles.cancelBtn}
+            >
+              <Text style={styles.cancelText}>Cancel Placed Order</Text>
+            </Pressable>
           </>
         )}
       </ScrollView>
@@ -350,6 +390,38 @@ export default function OrdersRoute() {
               onPress={() => setShowConfirmation(false)}
             >
               <Text style={styles.cancelText}>Go Back</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={cancelTarget !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCancelTarget(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.confirmationCard}>
+            <Text style={styles.confirmationTitle}>Cancel this order?</Text>
+            <Text style={styles.confirmationDetail}>
+              {cancelTarget === "draft"
+                ? "This will remove all drinks from your draft. Your group members and dietary tags will be kept."
+                : "This will cancel your placed order."}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.submitBtn}
+              onPress={() => setCancelTarget(null)}
+            >
+              <Text style={styles.submitBtnText}>Keep Order</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.cancelBtn}
+              onPress={confirmCancellation}
+            >
+              <Text style={styles.cancelText}>Yes, Cancel Order</Text>
             </Pressable>
           </View>
         </View>
