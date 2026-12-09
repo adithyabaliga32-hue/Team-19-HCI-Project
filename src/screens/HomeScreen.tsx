@@ -34,6 +34,7 @@ export default function HomeScreen() {
   const {
     members,
     displayName,
+    setDisplayName,
     showToast,
     toastMessage,
     toastOpacity,
@@ -75,6 +76,9 @@ export default function HomeScreen() {
     const savedName = nameDraft.trim();
     if (!savedName) return;
     updateMemberName(index, savedName);
+    if(members[index]?.id === 0){
+      setDisplayName(savedName);
+    }
     showToast(`${savedName}'s name updated`);
     setEditingNameId(null);
     setNameDraft("");
