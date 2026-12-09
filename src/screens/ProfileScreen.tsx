@@ -14,7 +14,6 @@ import { DietaryTag, useCart } from "../context/CartContext";
 
 const tagOptions: DietaryTag[] = [
   "Vegan",
-  "Gluten-free",
   "Nut allergy",
   "Lactose intolerance",
   "None",
