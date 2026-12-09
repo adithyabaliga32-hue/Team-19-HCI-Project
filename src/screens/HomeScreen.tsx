@@ -51,6 +51,9 @@ export default function HomeScreen() {
   const [editingNameId, setEditingNameId] = useState<number | null>(null);
   const [nameDraft, setNameDraft] = useState("");
   const [showDietaryModal, setShowDietaryModal] = useState(false);
+  const [dietaryModalMemberId, setDietaryModalMemberId] = useState<
+    number | null
+  >(null);
   const [addedMemberId, setAddedMemberId] = useState<number | null>(null);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const previousMemberCount = useRef(members.length);
@@ -60,6 +63,13 @@ export default function HomeScreen() {
     .map((tag) => (tag === "None" ? "No restrictions" : tag))
     .join(" · ");
   const orderedMemberCount = members.filter((member) => member.added).length;
+  const dietaryModalMembers =
+    dietaryModalMemberId === null
+      ? members
+      : members.filter((member) => member.id === dietaryModalMemberId);
+  const dietaryModalMember = members.find(
+    (member) => member.id === dietaryModalMemberId,
+  );
 
   useEffect(() => {
     if (members.length > previousMemberCount.current) {
@@ -228,7 +238,10 @@ export default function HomeScreen() {
         </View>
 
         <Pressable
-          onPress={() => setShowDietaryModal(true)}
+          onPress={() => {
+            setDietaryModalMemberId(null);
+            setShowDietaryModal(true);
+          }}
           style={styles.tagSettings}
         >
           <Text style={styles.tagIcon}>◆</Text>
@@ -299,6 +312,17 @@ export default function HomeScreen() {
                   <Text style={styles.actionText}>Edit name</Text>
                 </Pressable>
               )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Change ${member.name}'s dietary tags`}
+                onPress={() => {
+                  setDietaryModalMemberId(member.id);
+                  setShowDietaryModal(true);
+                }}
+                style={styles.actionBtn}
+              >
+                <Text style={styles.actionText}>Dietary tags</Text>
+              </Pressable>
               {member.id !== 0 && (
               <Pressable
                 disabled={members.length <= 1}
@@ -352,8 +376,12 @@ export default function HomeScreen() {
         <Modal visible={showDietaryModal} transparent animationType="slide">
           <View style={styles.modalOverlay}>
             <View style={styles.modalSheet}>
-              <Text style={styles.modalTitle}>Set dietary tags</Text>
-              {members.map((member, index) => (
+              <Text style={styles.modalTitle}>
+                {dietaryModalMember
+                  ? `${dietaryModalMember.name}'s dietary tags`
+                  : "Set dietary tags"}
+              </Text>
+              {dietaryModalMembers.map((member) => (
                 <View key={member.id} style={{ marginVertical: 6 }}>
                   <Text style={styles.memberName}>{member.name}</Text>
                   <View
@@ -377,7 +405,10 @@ export default function HomeScreen() {
                         <Pressable
                           key={tag}
                           onPress={() => {
-                            toggleMemberDietaryTag(index, tag);
+                            toggleMemberDietaryTag(
+                              members.findIndex((item) => item.id === member.id),
+                              tag,
+                            );
                             showToast(`${member.name}'s dietary tags updated`);
                           }}
                           style={[
@@ -400,7 +431,10 @@ export default function HomeScreen() {
                 </View>
               ))}
               <Pressable
-                onPress={() => setShowDietaryModal(false)}
+                onPress={() => {
+                  setShowDietaryModal(false);
+                  setDietaryModalMemberId(null);
+                }}
                 style={styles.closeModalBtn}
               >
                 <Text style={styles.closeModalText}>Done</Text>
