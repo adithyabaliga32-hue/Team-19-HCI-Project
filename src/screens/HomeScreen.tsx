@@ -299,6 +299,7 @@ export default function HomeScreen() {
                   <Text style={styles.actionText}>Edit name</Text>
                 </Pressable>
               )}
+              {member.id !== 0 && (
               <Pressable
                 disabled={members.length <= 1}
                 onPress={() => {
@@ -316,6 +317,7 @@ export default function HomeScreen() {
                   Remove
                 </Text>
               </Pressable>
+              )}
             </View>
 
             <Pressable
