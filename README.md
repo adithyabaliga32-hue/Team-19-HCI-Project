@@ -3,7 +3,7 @@ ServeFlow
 
 Link to Demo Video: https://youtube.com/shorts/ir2aWl1g7yc?feature=share
 
-Overview and Purpose
+## Overview and Purpose
 ServeFlow is a mobile beverage-ordering interface focused on identifying and resolving ingredient conflicts during customization. It helps customers communicate dietary preferences clearly before submitting an order, reducing the need for staff to clarify ambiguous modifications and remake drinks.
 
 The central solution is a contextual confirmation prompt. For example, selecting oat milk while dairy whipped cream remains selected prompts the customer to switch to vegan whip. The interface also uses dietary tags to identify conflicting ingredients when ordering for multiple people.
@@ -43,8 +43,6 @@ When the Expo development server is ready, use its terminal shortcuts to open th
 - Press `i` to build and open the iOS app in the iOS Simulator (macOS only).
 
 You can also start a platform directly with `npm run web`, `npm run android`, or `npm run ios`. The native commands require the platform tooling listed above. Keep the development server running while using the app.
-
-The app opens directly to its home screen; no sign-in is required. Menu items and prices are sample prototype data. The saved Oat Latte and profile preferences are in-memory demonstration data and may reset when the app restarts.
 
 ### Useful checks
 ```sh
