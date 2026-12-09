@@ -99,7 +99,7 @@ export default function HomeScreen() {
         added: true,
       });
     }
-    router.push("/Menu");
+    router.push("/Orders");
   };
 
   return (
