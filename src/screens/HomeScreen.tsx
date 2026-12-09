@@ -7,10 +7,9 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  type ScrollViewInstance,
   View,
+  type ScrollViewInstance,
 } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
 import { BottomNav } from "../components/BottomNav";
 import { DrinkArtwork } from "../components/DrinkArtwork";
 import { ToastNotification } from "../components/ToastNotification";
@@ -201,15 +200,26 @@ export default function HomeScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.crewTitle}>Group order progress</Text>
             <Text style={styles.cardDetail}>
-              {orderedMemberCount} of {members.length} people have a drink
+              {orderedMemberCount === 0
+                ? "No drinks added yet. Choose a drink to start."
+                : `${orderedMemberCount} of ${members.length} people have a drink`}
             </Text>
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push("/Orders")}
+            onPress={() => {
+              if (orderedMemberCount === 0) {
+                setActiveMemberId(members[0].id);
+                router.push("/Menu");
+              } else {
+                router.push("/Orders");
+              }
+            }}
             style={styles.reviewGroupButton}
           >
-            <Text style={styles.reviewGroupButtonText}>Review order</Text>
+            <Text style={styles.reviewGroupButtonText}>
+              {orderedMemberCount === 0 ? "Choose a drink" : "Review order"}
+            </Text>
           </Pressable>
         </View>
 
@@ -327,7 +337,7 @@ export default function HomeScreen() {
               <Text style={styles.customizeButtonText}>
                 {member.added
                   ? `Edit ${member.name}'s drink`
-                  : `Customize for ${member.name}`}
+                  : `Choose a drink for ${member.name}`}
               </Text>
             </Pressable>
           </View>

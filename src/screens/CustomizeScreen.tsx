@@ -1,18 +1,16 @@
-import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
   TouchableOpacity,
+  View,
 } from "react-native";
-import { BottomNav } from "../components/BottomNav";
 import { DrinkArtwork } from "../components/DrinkArtwork";
 import { getDietaryConflicts, useCart } from "../context/CartContext";
-import { useLocalSearchParams } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 
 const money = (val: number) =>
   val.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -86,7 +84,7 @@ export default function CustomizeScreen() {
     showToast(
       currentMember.added
         ? `${currentMember.name}'s drink updated`
-        : `${currentMember.drink} added for ${currentMember.name}`,
+        : `${activeDrink} added for ${currentMember.name}`,
     );
     router.push({
       pathname: "/Menu",
@@ -118,11 +116,11 @@ export default function CustomizeScreen() {
         </Text>
 
         <View style={styles.drinkCard}>
-          <DrinkArtwork drink={currentMember.drink} size={70} />
+          <DrinkArtwork drink={activeDrink} size={70} />
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.drinkName}>{currentMember.drink}</Text>
-            <Text style={styles.priceText}>{money(currentMember.price)}</Text>
-            <Text style={styles.cardDetail}>{currentMember.restaurant}</Text>
+            <Text style={styles.drinkName}>{activeDrink}</Text>
+            <Text style={styles.priceText}>{money(activePrice)}</Text>
+            <Text style={styles.cardDetail}>{activeRestaurant}</Text>
           </View>
         </View>
 
@@ -246,9 +244,9 @@ export default function CustomizeScreen() {
           style={[styles.saveBtn, conflicts.length > 0 && { opacity: 0.5 }]}
         >
           <Text style={styles.saveBtnText}>
-            {conflicts.length > 0
+          {conflicts.length > 0
               ? "Resolve Conflict to Add"
-              : `Add for ${currentMember.name} · ${money(currentMember.price * quantity)}`}
+              : `Add for ${currentMember.name} · ${money(activePrice * quantity)}`}
           </Text>
         </Pressable>
       </ScrollView>
