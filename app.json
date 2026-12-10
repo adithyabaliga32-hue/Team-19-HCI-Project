@@ -11,6 +11,16 @@
     ],
     "android": {
       "package": "com.safebigfoot65.serveflow"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "203a5357-a2ab-4f53-aa2b-c03d9439ab0c"
+      }
     }
   }
 }
